@@ -1,0 +1,132 @@
+// One child project per NeoForge row in gradle/targets.properties.
+// The child projects live under neoforge/targets/ and share neoforge/src/main.
+
+subprojects { targetProject ->
+    def target = rootProject.ext.targets[targetProject.name]
+    if (target == null || target.loader != 'neoforge') {
+        return
+    }
+
+    apply plugin: 'java-library'
+    apply plugin: 'net.neoforged.moddev'
+
+    def neoModId = rootProject.findProperty('mod_id').replace('-', '_')
+    def modernMetadata = target.minecraft.startsWith('26.')
+
+    // NeoForge metadata has two eras: 1.21.x declares the mod loader and mixin level 21,
+    // 26.x omits both and uses mixin level 25.
+    def loaderHeader = modernMetadata ? '' : 'modLoader="javafml"\nloaderVersion="[1,)"'
+    def iconField = modernMetadata ? 'iconFile' : 'logoFile'
+    def mixinCompatibility = modernMetadata ? 'JAVA_25' : 'JAVA_21'
+
+    group = rootProject.findProperty('maven_group')
+    version = "${rootProject.findProperty('mod_version')}+mc${target.minecraft}"
+
+    base {
+        archivesName = "${rootProject.findProperty('mod_artifact')}-neoforge"
+    }
+
+    sourceSets {
+        main {
+            java {
+                srcDirs = [rootProject.file('neoforge/src/main/java')]
+                // Code both loaders share byte for byte lives in one place. A directory that does
+                // not exist is simply not added, so a starter with nothing to share is unaffected.
+                if (rootProject.file('common/src/main/java').exists()) {
+                    srcDirs += rootProject.file('common/src/main/java')
+                }
+                def compatJava = rootProject.file("common/src/compat/${target.compat}/java")
+                if (compatJava.isDirectory()) {
+                    srcDirs += compatJava
+                }
+                def targetJava = rootProject.file("neoforge/src/targets/${targetProject.name}/java")
+                if (targetJava.exists()) {
+                    srcDirs += targetJava
+                }
+            }
+            resources {
+                srcDirs = [rootProject.file('neoforge/src/main/resources')]
+                if (rootProject.file('common/src/main/resources').exists()) {
+                    srcDirs += rootProject.file('common/src/main/resources')
+                }
+                def targetResources = rootProject.file("neoforge/src/targets/${targetProject.name}/resources")
+                if (targetResources.exists()) {
+                    srcDirs += targetResources
+                }
+            }
+        }
+    }
+
+    neoForge {
+        version = target.neoVersion
+
+        runs {
+            server {
+                server()
+                programArgument '--nogui'
+            }
+        }
+
+        mods {
+            "${neoModId}" {
+                sourceSet(sourceSets.main)
+            }
+        }
+    }
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(target.java as int)
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = target.java as int
+    }
+
+    processResources {
+        inputs.property 'version', project.version
+        inputs.property 'mod_id', neoModId
+        inputs.property 'mod_name', rootProject.findProperty('mod_name')
+        inputs.property 'mod_description', rootProject.findProperty('mod_description')
+        inputs.property 'mod_author', rootProject.findProperty('mod_author')
+        inputs.property 'mod_license', rootProject.findProperty('mod_license')
+        inputs.property 'mod_package', rootProject.findProperty('mod_package')
+        inputs.property 'neo_version', target.neoVersion
+        inputs.property 'minecraft_range', target.minecraftRange
+        inputs.property 'loader_header', loaderHeader
+        inputs.property 'icon_field', iconField
+        inputs.property 'mixin_compatibility', mixinCompatibility
+
+        filesMatching('META-INF/neoforge.mods.toml') {
+            expand(
+                    version            : project.version,
+                    mod_id             : neoModId,
+                    mod_name           : rootProject.findProperty('mod_name'),
+                    mod_description    : rootProject.findProperty('mod_description'),
+                    mod_author         : rootProject.findProperty('mod_author'),
+                    mod_license        : rootProject.findProperty('mod_license'),
+                    mod_package        : rootProject.findProperty('mod_package'),
+                    neo_version        : target.neoVersion,
+                    minecraft_range    : target.minecraftRange,
+                    loader_header      : loaderHeader,
+                    icon_field         : iconField,
+                    icon_path          : 'assets/death-messages/icon.png',
+                    mixin_compatibility: mixinCompatibility,
+            )
+        }
+
+        filesMatching('death-messages.mixins.json') {
+            expand(
+                    mixin_compatibility: mixinCompatibility,
+            )
+        }
+    }
+
+    jar {
+        from(rootProject.file('LICENSE')) {
+            rename { "${it}_${base.archivesName.get()}" }
+        }
+    }
+}

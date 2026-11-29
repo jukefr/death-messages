@@ -36,17 +36,37 @@ when players join, leave, kill a mob, or kill another player. No client mod is r
 
 ## Supported versions
 
-| Loader | Minecraft versions |
-|---|---|
-| Fabric | 1.21.1, 1.21.11, 26.1–26.1.2, 26.2–26.3 |
-| NeoForge | 1.21.1, 1.21.11, 26.1.2, 26.2–26.3 |
+| Loader | Minecraft | Jar |
+|---|---|---|
+| Fabric | 1.21.1 | `death-messages-fabric-<version>+mc1.21.1.jar` |
+| Fabric | 1.21.11 | `death-messages-fabric-<version>+mc1.21.11.jar` |
+| Fabric | 26.1, 26.1.1, 26.1.2 | `death-messages-fabric-<version>+mc26.1.2.jar` |
+| Fabric | 26.2, 26.3 | `death-messages-fabric-<version>+mc26.3.jar` |
+| NeoForge | 1.21.1 | `death-messages-neoforge-<version>+mc1.21.1.jar` |
+| NeoForge | 1.21.11 | `death-messages-neoforge-<version>+mc1.21.11.jar` |
+| NeoForge | 26.1, 26.1.1, 26.1.2 | `death-messages-neoforge-<version>+mc26.1.2.jar` |
+| NeoForge | 26.2, 26.3 | `death-messages-neoforge-<version>+mc26.3.jar` |
 
-Use the jar that matches your Minecraft version. The 26.2–26.3 jars are built from 26.3 and
-declare a range; the 26.1 jars are built from 26.1.2. NeoForge publishes 26.1.2, not 26.1 or
-26.1.1.
+Use the jar that matches your Minecraft version. The 26.2–26.3 jars are built from 26.3 and declare
+a range; the 26.1 jars are built from 26.1.2. NeoForge publishes 26.1.2, not 26.1 or 26.1.1.
 
 These versions cover roughly 80% of public Minecraft servers. Older versions are not included in
 the first release.
+
+## Building from source
+
+Every supported Minecraft release and loader pair is one row in `gradle/targets.properties`. One
+Gradle invocation builds one jar per row:
+
+```bash
+JAVA_HOME=/usr/lib/jvm/java-25-openjdk ./gradlew build
+```
+
+That is eight jars: four Fabric, four NeoForge. `python3 scripts/smoke-all.py` installs each jar on a
+real dedicated server and checks that it loads and stops cleanly.
+
+This repository used to keep one git branch per Minecraft version. The matrix replaced it; the old
+branches are still in the history if you want to see how a port was tested.
 
 ## Configuration
 

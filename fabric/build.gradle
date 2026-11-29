@@ -1,0 +1,128 @@
+// One child project per Fabric row in gradle/targets.properties.
+// The child projects live under fabric/targets/ and share fabric/src/main.
+
+subprojects { targetProject ->
+    def target = rootProject.ext.targets[targetProject.name]
+    if (target == null || target.loader != 'fabric') {
+        return
+    }
+
+    apply plugin: 'java'
+    apply plugin: target.remap == 'true' ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+    // Mixin refuses class files newer than the configured compatibility level.
+    def mixinCompatibility = target.remap == 'true' ? 'JAVA_21' : 'JAVA_25'
+
+    group = rootProject.findProperty('maven_group')
+    version = "${rootProject.findProperty('mod_version')}+mc${target.minecraft}"
+
+    base {
+        archivesName = "${rootProject.findProperty('mod_artifact')}-fabric"
+    }
+
+    sourceSets {
+        main {
+            java {
+                srcDirs = [rootProject.file('fabric/src/main/java')]
+                // Code both loaders share byte for byte lives in one place. A directory that does
+                // not exist is simply not added, so a starter with nothing to share is unaffected.
+                if (rootProject.file('common/src/main/java').exists()) {
+                    srcDirs += rootProject.file('common/src/main/java')
+                }
+                def compatJava = rootProject.file("common/src/compat/${target.compat}/java")
+                if (compatJava.isDirectory()) {
+                    srcDirs += compatJava
+                }
+                def targetJava = rootProject.file("fabric/src/targets/${targetProject.name}/java")
+                if (targetJava.exists()) {
+                    srcDirs += targetJava
+                }
+            }
+            resources {
+                srcDirs = [rootProject.file('fabric/src/main/resources')]
+                if (rootProject.file('common/src/main/resources').exists()) {
+                    srcDirs += rootProject.file('common/src/main/resources')
+                }
+                def targetResources = rootProject.file("fabric/src/targets/${targetProject.name}/resources")
+                if (targetResources.exists()) {
+                    srcDirs += targetResources
+                }
+            }
+        }
+    }
+
+    dependencies {
+        minecraft "com.mojang:minecraft:${target.minecraft}"
+        if (target.mappings == 'mojang') {
+            mappings loom.officialMojangMappings()
+        }
+
+        if (target.remap == 'true') {
+            // 1.21.x is obfuscated: Loom remaps the mod and its dependencies.
+            modImplementation "net.fabricmc:fabric-loader:${target.loaderVersion}"
+            modImplementation "net.fabricmc.fabric-api:fabric-api:${target.apiVersion}"
+        } else {
+            // 26.x ships unobfuscated: use plain implementation and no mappings.
+            implementation "net.fabricmc:fabric-loader:${target.loaderVersion}"
+            implementation "net.fabricmc.fabric-api:fabric-api:${target.apiVersion}"
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = target.java as int
+    }
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(target.java as int)
+        }
+        sourceCompatibility = JavaVersion.toVersion(target.java)
+        targetCompatibility = JavaVersion.toVersion(target.java)
+        withSourcesJar()
+    }
+
+    processResources {
+        inputs.property 'version', project.version
+        inputs.property 'mod_id', rootProject.findProperty('mod_id')
+        inputs.property 'mod_name', rootProject.findProperty('mod_name')
+        inputs.property 'mod_description', rootProject.findProperty('mod_description')
+        inputs.property 'mod_author', rootProject.findProperty('mod_author')
+        inputs.property 'mod_license', rootProject.findProperty('mod_license')
+        inputs.property 'mod_package', rootProject.findProperty('mod_package')
+        inputs.property 'loader_version', target.loaderVersion
+        inputs.property 'minecraft_version', target.minecraft
+        inputs.property 'minecraft_range', target.minecraftRange
+        inputs.property 'java_version', target.java
+        inputs.property 'mixin_compatibility', mixinCompatibility
+
+        filesMatching('fabric.mod.json') {
+            expand(
+                    version            : project.version,
+                    mod_id             : rootProject.findProperty('mod_id'),
+                    mod_name           : rootProject.findProperty('mod_name'),
+                    mod_description    : rootProject.findProperty('mod_description'),
+                    mod_author         : rootProject.findProperty('mod_author'),
+                    mod_license        : rootProject.findProperty('mod_license'),
+                    mod_package        : rootProject.findProperty('mod_package'),
+                    loader_version     : target.loaderVersion,
+                    minecraft_version  : target.minecraft,
+                    minecraft_range    : target.minecraftRange,
+                    java_version       : target.java,
+                    mixin_compatibility: mixinCompatibility,
+            )
+        }
+
+        filesMatching('death-messages.mixins.json') {
+            expand(
+                    mixin_compatibility: mixinCompatibility,
+            )
+        }
+    }
+
+    jar {
+        from(rootProject.file('LICENSE')) {
+            rename { "${it}_${base.archivesName.get()}" }
+        }
+    }
+}

@@ -4,9 +4,9 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.permissions.Permissions;
 
 /**
- * Permission checks differ between 1.21.x ({@code hasPermission(int)}) and 26.x
- * ({@code permissions().hasPermission(...)}). Keeping the difference here means every
- * other file stays identical across branches.
+ * 1.21.1 checks permissions with {@code hasPermission(int)}; 1.21.11 and 26.x use
+ * {@code permissions().hasPermission(...)}. This file is carried per row so the rest of the
+ * mod is one shared copy per loader.
  */
 public final class PermissionUtil {
     private PermissionUtil() {
