@@ -147,10 +147,14 @@ LICENSE                               MIT, packed into every JAR
 ```
 
 The child project directories are separate because Loom and ModDevGradle hold one Minecraft
-dependency per project. Every child project's source set is the sum of four directories, later ones
-overriding earlier ones: `common/src/main` → `<loader>/src/main` → `common/src/compat/<era>` →
-`<loader>/src/targets/<row>`. Anything identical in both loaders belongs in `common/`; a second copy
-of a shared file is a bug in the layout, not a per-loader difference.
+dependency per project. Every child project's source set is one flat list of directories:
+`common/src/main` → `<loader>/src/main` → `common/src/compat/<era>` → `<loader>/src/targets/<row>`,
+plus any variant root the row names with `sources=<path>`. Nothing in that list shadows anything —
+javac compiles them as one set, so two files declaring the same class is `error: duplicate class`,
+not an override. That matters whenever a file has to differ for a group of rows no era covers: give
+each variant its own root and name it on the row, never put two variants in one directory. Anything
+identical in both loaders belongs in `common/`; a second copy of a shared file is a bug in the
+layout, not a per-loader difference.
 
 ## Where each difference lives
 
