@@ -302,28 +302,29 @@ with its declared dependencies.
 
 Nothing is pushed, tagged or published without an explicit instruction in the moment.
 
-## Release ranges
+## Release
 
-| Rows | Modrinth/`game_versions` | Built from |
-|---|---|---|
-| `fabric-1_21_1`, `neoforge-1_21_1` | 1.21.1 | the 1.21.1 rows |
-| `fabric-1_21_11`, `neoforge-1_21_11` | 1.21.11 | the 1.21.11 rows |
-| `fabric-26_1_2`, `neoforge-26_1_2` | 26.1, 26.1.1, 26.1.2 | the 26.1.2 rows |
-| `fabric-26_3`, `neoforge-26_3` | 26.2, 26.3 | the 26.3 rows |
+A release is one version, one commit, one tag:
 
-Jar naming:
-
-```
-death-messages-fabric-<modversion>+mc<minecraft>.jar
-death-messages-neoforge-<modversion>+mc<minecraft>.jar
+```bash
+JAVA_HOME=/usr/lib/jvm/java-25-openjdk ./gradlew clean build      # eight jars
+python3 scripts/smoke-all.py --work-dir ~/.cache/mod-smoke/rel    # eight rows green
+gh release create <version> --target main --title <version> \
+    --notes-file <notes> */targets/*/build/libs/*.jar             # skip *-sources.jar
 ```
 
-Examples: `death-messages-fabric-1.1.0+mc1.21.11.jar`,
-`death-messages-fabric-1.1.0+mc26.3.jar`,
-`death-messages-neoforge-1.1.0+mc1.21.1.jar`.
+One GitHub release per version carries all eight jars. On Modrinth the same eight jars become
+eight versions, because a Modrinth version is one file for one loader on one game version — the
+matrix does not reduce that count, it just makes them all come from one commit. List the **exact**
+game versions that `scripts/smoke-all.py` actually launched, never the range the jar declares: a
+jar that claims `>=26.2 <26.4` was only proven on 26.3. Fabric versions declare
+`fabric-api` (`P7dR8mSH`) as a required dependency; NeoForge versions need none.
 
-GitHub releases use one tag per Minecraft release series, with both loaders' JARs attached.
-Modrinth needs separate versions per loader because the loader field differs.
+Versions already published stay listed. Archive a version only when it is genuinely broken, never
+because a newer one exists — someone on an older Minecraft still needs the jar that matches it.
+
+Everything outward — `git push`, `gh release`, a Modrinth upload — needs the boss's go-ahead in
+the moment. Builds, tests and commits are local and free.
 
 ## Modrinth
 
