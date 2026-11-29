@@ -318,9 +318,9 @@ death-messages-fabric-<modversion>+mc<minecraft>.jar
 death-messages-neoforge-<modversion>+mc<minecraft>.jar
 ```
 
-Examples: `death-messages-fabric-1.0.0+mc1.21.11.jar`,
-`death-messages-fabric-1.0.0+mc26.3.jar`,
-`death-messages-neoforge-1.0.0+mc1.21.1.jar`.
+Examples: `death-messages-fabric-1.1.0+mc1.21.11.jar`,
+`death-messages-fabric-1.1.0+mc26.3.jar`,
+`death-messages-neoforge-1.1.0+mc1.21.1.jar`.
 
 GitHub releases use one tag per Minecraft release series, with both loaders' JARs attached.
 Modrinth needs separate versions per loader because the loader field differs.
@@ -363,7 +363,7 @@ Example:
 UA="jukefr/death-messages-publisher/1.0 (code@juke.fr)"
 DATA='{
   "project_id": "ApuOy844",
-  "name": "1.0.0 for 26.2 - 26.3",
+  "name": "1.1.0 for 26.3",
   "version_number": "1.0.0+26.2",
   "changelog": "First release: custom death messages for every creature, join/leave/kill messages, and Fabric + NeoForge support.",
   "game_versions": ["26.2", "26.3"],
@@ -381,7 +381,7 @@ curl -X POST "https://api.modrinth.com/v2/version" \
   -A "$UA" \
   -H "Authorization: $MODRINTH_TOKEN" \
   -F "data=$DATA;type=application/json" \
-  -F "file=@death-messages-fabric-1.0.0+mc26.3.jar;type=application/java-archive"
+  -F "file=@death-messages-fabric-1.1.0+mc26.3.jar;type=application/java-archive"
 ```
 
 Rules:
