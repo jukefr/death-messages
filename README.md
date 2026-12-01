@@ -5,6 +5,7 @@
 [![Modrinth](https://img.shields.io/modrinth/dt/death-messages?style=flat-square&logo=modrinth&label=Modrinth)](https://modrinth.com/mod/death-messages)
 [![GitHub release](https://img.shields.io/github/v/release/jukefr/death-messages?style=flat-square&logo=github)](https://github.com/jukefr/death-messages/releases)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](https://github.com/jukefr/death-messages/blob/main/LICENSE)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/cmoswipe)
 
 Death Messages is a server-side Minecraft mod for **Fabric** and **NeoForge**. It lets you replace
 the vanilla death message for any creature or damage type, and add your own messages or commands
@@ -263,6 +264,7 @@ No, operators can run `/deathmessages reload`. A restart also works.
 - [Modrinth](https://modrinth.com/mod/death-messages)
 - [GitHub](https://github.com/jukefr/death-messages)
 - [Issue tracker](https://github.com/jukefr/death-messages/issues)
+- [Support on Ko-fi](https://ko-fi.com/cmoswipe)
 
 ## License
 
