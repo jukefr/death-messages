@@ -15,7 +15,7 @@ kill-mob, and kill-player actions.
 - Config file: `config/death-messages.json` (same file on both loaders)
 - GitHub: https://github.com/jukefr/death-messages
 - Modrinth: https://modrinth.com/mod/death-messages
-  (project id `ApuOy844`, slug `death-messages`, license MIT)
+  (project id `ApuOy844`, slug `death-messages`, license GPL-3.0)
 - Package root: `fr.juke`
 
 The project was rebuilt from the old "Fabric Death Messages" Modrinth page. The old source repo
@@ -143,7 +143,7 @@ neoforge/src/main/resources/META-INF/ neoforge.mods.toml template
 neoforge/targets/<row>/               child project directory, contains .gitkeep
 scripts/smoke-all.py                  installs and smoke-tests every row
 resources/icon.png                    repo/Modrinth icon (not in the JAR)
-LICENSE                               MIT, packed into every JAR
+LICENSE                               GPL-3.0, packed into every JAR
 ```
 
 The child project directories are separate because Loom and ModDevGradle hold one Minecraft
@@ -332,7 +332,7 @@ the moment. Builds, tests and commits are local and free.
 - Project slug: `death-messages` (do not change)
 - Title: `Death Messages`
 - Environment: `server_only`
-- License: MIT
+- License: GPL-3.0
 - Project body mirrors `README.md`
 - Loaders: `["fabric"]` or `["neoforge"]`
 - Use exact game versions for NeoForge; list every supported game version in Modrinth's
