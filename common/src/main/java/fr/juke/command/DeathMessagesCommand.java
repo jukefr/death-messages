@@ -15,7 +15,7 @@ public final class DeathMessagesCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("deathmessages")
                 .then(Commands.literal("reload")
-                        .requires(PermissionUtil::isOperator)
+                        .requires(PermissionUtil.operatorRequirement())
                         .executes(context -> {
                             DeathMessagesConfig.INSTANCE.load();
                             context.getSource().sendSystemMessage(
@@ -24,7 +24,7 @@ public final class DeathMessagesCommand {
                             return 1;
                         }))
                 .then(Commands.literal("status")
-                        .requires(PermissionUtil::isOperator)
+                        .requires(PermissionUtil.operatorRequirement())
                         .executes(context -> {
                             DeathMessagesConfig config = DeathMessagesConfig.INSTANCE;
                             context.getSource().sendSystemMessage(
